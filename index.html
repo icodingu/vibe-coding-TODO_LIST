@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>할 일 목록</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true">
+    <span class="page-bg__orb page-bg__orb--1"></span>
+    <span class="page-bg__orb page-bg__orb--2"></span>
+    <span class="page-bg__orb page-bg__orb--3"></span>
+  </div>
+  <div class="app">
+    <header class="header">
+      <h1 class="title">할 일</h1>
+      <p class="subtitle">추가하고, 수정하고, 삭제하세요</p>
+    </header>
+
+    <form class="add-form" id="addForm" autocomplete="off">
+      <input
+        type="text"
+        id="newTodo"
+        class="input input--new"
+        placeholder="새 할 일을 입력하세요"
+        maxlength="200"
+        aria-label="새 할 일"
+      />
+      <button type="submit" class="btn btn--primary">추가</button>
+    </form>
+
+    <ul class="list" id="todoList" role="list" aria-label="할 일 목록"></ul>
+
+    <p class="empty" id="emptyState" hidden>할 일이 없습니다. 위에서 추가해 보세요.</p>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
