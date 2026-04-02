@@ -1,5 +1,6 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
-import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-analytics.js";
+import "./style.css";
+import { initializeApp } from "firebase/app";
+import { getAnalytics, isSupported } from "firebase/analytics";
 import {
   getDatabase,
   ref,
@@ -9,18 +10,34 @@ import {
   update,
   remove,
   serverTimestamp,
-} from "https://www.gstatic.com/firebasejs/12.11.0/firebase-database.js";
+} from "firebase/database";
+
+/** TMDB 등 외부 API용 (이 프로젝트의 할 일 기능에서는 미사용) */
+const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBMZdZ4WdMQ6HGoM-pwMil1F_a1vKsHpFQ",
-  authDomain: "todo-backend-86dc9.firebaseapp.com",
-  projectId: "todo-backend-86dc9",
-  storageBucket: "todo-backend-86dc9.firebasestorage.app",
-  messagingSenderId: "861647917424",
-  appId: "1:861647917424:web:d4d9b026a8e9b3f7667fb5",
-  measurementId: "G-CLCBNT2CQV",
-  databaseURL: "https://todo-backend-86dc9-default-rtdb.firebaseio.com/",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
+  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL,
 };
+
+if (import.meta.env.DEV && API_KEY) {
+  console.debug("[env] VITE_TMDB_API_KEY is set");
+}
+
+if (!firebaseConfig.apiKey || !firebaseConfig.databaseURL) {
+  document.body.innerHTML =
+    '<p style="padding:2rem;color:#e8eef4;font-family:system-ui,sans-serif;max-width:28rem;margin:2rem auto;line-height:1.6">' +
+    "Firebase 환경 변수가 없습니다. 프로젝트 루트에 <code>.env</code> 파일을 만들고 " +
+    "<code>.env.example</code>을 복사한 뒤 값을 채운 다음 <code>npm run dev</code>로 다시 실행하세요." +
+    "</p>";
+  throw new Error("Missing VITE_FIREBASE_* environment variables");
+}
 
 const app = initializeApp(firebaseConfig);
 const database = getDatabase(app);
