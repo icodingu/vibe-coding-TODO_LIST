@@ -15,28 +15,69 @@ import {
 /** TMDB 등 외부 API용 (이 프로젝트의 할 일 기능에서는 미사용) */
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 
-const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
-  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL,
-};
+/**
+ * 1) .env 의 VITE_FIREBASE_* (npm run dev / build 시 주입)
+ * 2) 없으면 public/config.json (복사: config.example.json → config.json, Git 제외)
+ */
+async function loadFirebaseConfig() {
+  const e = import.meta.env;
+  const fromEnv = {
+    apiKey: e.VITE_FIREBASE_API_KEY ?? "",
+    authDomain: e.VITE_FIREBASE_AUTH_DOMAIN ?? "",
+    projectId: e.VITE_FIREBASE_PROJECT_ID ?? "",
+    storageBucket: e.VITE_FIREBASE_STORAGE_BUCKET ?? "",
+    messagingSenderId: e.VITE_FIREBASE_MESSAGING_SENDER_ID ?? "",
+    appId: e.VITE_FIREBASE_APP_ID ?? "",
+    measurementId: e.VITE_FIREBASE_MEASUREMENT_ID ?? "",
+    databaseURL: e.VITE_FIREBASE_DATABASE_URL ?? "",
+  };
+  if (fromEnv.apiKey && fromEnv.databaseURL) return fromEnv;
+
+  try {
+    const res = await fetch("/config.json", { cache: "no-store" });
+    if (res.ok) {
+      const j = await res.json();
+      const cfg = {
+        apiKey: String(j.apiKey ?? ""),
+        authDomain: String(j.authDomain ?? ""),
+        projectId: String(j.projectId ?? ""),
+        storageBucket: String(j.storageBucket ?? ""),
+        messagingSenderId: String(j.messagingSenderId ?? ""),
+        appId: String(j.appId ?? ""),
+        measurementId: String(j.measurementId ?? ""),
+        databaseURL: String(j.databaseURL ?? ""),
+      };
+      if (cfg.apiKey && cfg.databaseURL) return cfg;
+    }
+  } catch (_) {
+    /* 네트워크 없음 등 */
+  }
+
+  return null;
+}
+
+const firebaseConfig = await loadFirebaseConfig();
 
 if (import.meta.env.DEV && API_KEY) {
   console.debug("[env] VITE_TMDB_API_KEY is set");
 }
 
-if (!firebaseConfig.apiKey || !firebaseConfig.databaseURL) {
+if (!firebaseConfig) {
+  const vercelHelp =
+    import.meta.env.PROD === true
+      ? "<br><br><strong>Vercel 배포인 경우:</strong> Git에는 <code>.env</code>가 없습니다. " +
+        "Vercel 대시보드 → 해당 프로젝트 → <strong>Settings → Environment Variables</strong>에 " +
+        "<code>VITE_FIREBASE_API_KEY</code>, <code>VITE_FIREBASE_DATABASE_URL</code> 등 " +
+        "(로컬 <code>.env</code>와 동일한 이름·값)을 모두 추가한 뒤 <strong>Redeploy</strong> 하세요."
+      : "";
   document.body.innerHTML =
-    '<p style="padding:2rem;color:#e8eef4;font-family:system-ui,sans-serif;max-width:28rem;margin:2rem auto;line-height:1.6">' +
-    "Firebase 환경 변수가 없습니다. 프로젝트 루트에 <code>.env</code> 파일을 만들고 " +
-    "<code>.env.example</code>을 복사한 뒤 값을 채운 다음 <code>npm run dev</code>로 다시 실행하세요." +
+    '<p style="padding:2rem;color:#e8eef4;font-family:system-ui,sans-serif;max-width:32rem;margin:2rem auto;line-height:1.65">' +
+    "<strong>Firebase 설정을 찾을 수 없습니다.</strong><br><br>" +
+    "로컬: 프로젝트 루트에 <code>.env</code>를 두고 (<code>.env.example</code> 참고) <code>npm run dev</code>로 실행하세요.<br><br>" +
+    "또는 <code>public/config.json</code>(<code>config.example.json</code> 복사)에 값을 넣을 수 있습니다." +
+    vercelHelp +
     "</p>";
-  throw new Error("Missing VITE_FIREBASE_* environment variables");
+  throw new Error("Missing Firebase configuration");
 }
 
 const app = initializeApp(firebaseConfig);
